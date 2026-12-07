@@ -1,0 +1,37 @@
+services:
+  mongo:
+    image: mongo:7
+    container_name: destinofy-mongo
+    restart: unless-stopped
+    ports:
+      - '27017:27017'
+    volumes:
+      - mongo-data:/data/db
+    healthcheck:
+      test: ['CMD', 'mongosh', '--quiet', '--eval', 'db.runCommand({ ping: 1 }).ok']
+      interval: 10s
+      timeout: 5s
+      retries: 5
+    # Initialise as a single-node replica set so that Mongoose transactions
+    # work locally — required by the auth registration flow.
+    command: ['--replSet', 'rs0', '--bind_ip_all']
+
+  mongo-init:
+    image: mongo:7
+    depends_on:
+      mongo:
+        condition: service_healthy
+    restart: 'no'
+    entrypoint:
+      - bash
+      - -c
+      - |
+        mongosh --host mongo:27017 --eval "
+          try { rs.status(); }
+          catch (e) {
+            rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongo:27017' }] });
+          }
+        "
+
+volumes:
+  mongo-data:

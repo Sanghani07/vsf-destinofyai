@@ -1,0 +1,1964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DESTINOFY Indoor Positioning Engine Dashboard</title>
+    <!-- Modern Typography -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            --bg-color: #0b0c10;
+            --panel-bg: rgba(26, 29, 38, 0.65);
+            --border-color: rgba(255, 255, 255, 0.08);
+            --text-main: #f5f6fa;
+            --text-muted: #8b9bb4;
+            --primary: #00f2fe;
+            --secondary: #4facfe;
+            --accent-green: #00f5a0;
+            --accent-orange: #ff9f43;
+            --accent-red: #ff4757;
+            --font-main: 'Plus Jakarta Sans', sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            --glow: 0 0 15px rgba(0, 242, 254, 0.35);
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            background-image: 
+                radial-gradient(at 10% 20%, rgba(79, 172, 254, 0.08) 0px, transparent 50%),
+                radial-gradient(at 90% 80%, rgba(0, 242, 254, 0.08) 0px, transparent 50%);
+            color: var(--text-main);
+            font-family: var(--font-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            background: rgba(11, 12, 16, 0.8);
+            backdrop-filter: blur(12px);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            font-weight: 700;
+            font-size: 1.4rem;
+            letter-spacing: 0.5px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .logo-icon {
+            width: 32px;
+            height: 32px;
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            color: #0b0c10;
+            -webkit-text-fill-color: #0b0c10;
+            box-shadow: var(--glow);
+        }
+
+        .status-badge {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.85rem;
+            padding: 0.4rem 0.8rem;
+            border-radius: 30px;
+            background: rgba(0, 245, 160, 0.1);
+            border: 1px solid rgba(0, 245, 160, 0.2);
+            color: var(--accent-green);
+        }
+
+        .status-dot {
+            width: 8px;
+            height: 8px;
+            background-color: var(--accent-green);
+            border-radius: 50%;
+            box-shadow: 0 0 10px var(--accent-green);
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(0.9); opacity: 0.6; }
+            50% { transform: scale(1.15); opacity: 1; }
+            100% { transform: scale(0.9); opacity: 0.6; }
+        }
+
+        .main-container {
+            display: flex;
+            flex: 1;
+            padding: 1.5rem 2rem;
+            gap: 1.5rem;
+            max-width: 1800px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        .left-panel {
+            flex: 1.5;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            min-width: 0;
+        }
+
+        .right-panel {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            min-width: 0;
+            max-width: 500px;
+        }
+
+        /* ===== RESPONSIVE DESIGN ===== */
+        @media (max-width: 1024px) {
+            .main-container {
+                flex-direction: column;
+                padding: 1rem;
+                gap: 1rem;
+            }
+            .right-panel {
+                max-width: 100%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            header {
+                padding: 0.85rem 1rem;
+                flex-wrap: wrap;
+                gap: 0.5rem;
+            }
+            .logo { font-size: 1.1rem; }
+            .header-status { font-size: 0.75rem; }
+            .main-container { padding: 0.75rem; gap: 0.75rem; }
+            .glass-panel { padding: 1rem; border-radius: 12px; }
+            .panel-title { font-size: 0.95rem; margin-bottom: 0.9rem; }
+            .form-grid { grid-template-columns: 1fr; }
+            .btn { padding: 0.65rem 1rem; font-size: 0.85rem; }
+            .btn-row { flex-direction: column; }
+            .sim-controls { flex-direction: column; }
+            #mapCanvas { touch-action: none; }  /* prevent scroll on canvas touch */
+            .legend { gap: 0.75rem; font-size: 0.72rem; }
+            .stat-grid { grid-template-columns: 1fr 1fr; }
+        }
+
+        @media (max-width: 480px) {
+            .logo span { display: none; }  /* hide subtitle on very small screens */
+            .stat-value { font-size: 1.4rem; }
+            .console { max-height: 180px; font-size: 0.75rem; }
+        }
+
+        .glass-panel {
+            background: var(--panel-bg);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            padding: 1.5rem;
+            backdrop-filter: blur(16px);
+            box-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.37);
+            transition: border-color 0.3s ease;
+        }
+
+        .glass-panel:hover {
+            border-color: rgba(0, 242, 254, 0.2);
+        }
+
+        .panel-title {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 1.25rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            color: var(--text-main);
+            border-left: 3px solid var(--primary);
+            padding-left: 0.75rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-size: 0.8rem;
+            font-weight: 500;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        select, input {
+            background: rgba(11, 12, 16, 0.6);
+            border: 1px solid var(--border-color);
+            color: var(--text-main);
+            padding: 0.65rem 0.85rem;
+            border-radius: 8px;
+            font-family: var(--font-main);
+            font-size: 0.9rem;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+
+        select:focus, input:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 8px rgba(0, 242, 254, 0.15);
+        }
+
+        .btn {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            color: #0b0c10;
+            border: none;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            text-decoration: none;
+            box-shadow: 0 4px 15px rgba(0, 242, 254, 0.15);
+        }
+
+        .btn:hover {
+            transform: translateY(-2px);
+            box-shadow: var(--glow);
+            filter: brightness(1.1);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+            box-shadow: none !important;
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+            box-shadow: none;
+        }
+
+        .btn-outline:hover {
+            background: rgba(0, 242, 254, 0.08);
+            color: #fff;
+        }
+
+        #mapCanvas {
+            background: rgba(255, 255, 255, 0.015);
+            border: 1px solid rgba(255, 255, 255, 0.05);
+            border-radius: 8px;
+            cursor: crosshair;
+            max-width: 100%;
+            height: auto;
+            display: block;
+            touch-action: none;
+        }
+
+        .map-area {
+            position: relative;
+            background: radial-gradient(circle, rgba(16, 22, 35, 0.9) 0%, rgba(10, 12, 17, 1) 100%);
+            border: 1px solid var(--border-color);
+            border-radius: 16px;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            box-shadow: inset 0 0 20px rgba(0, 0, 0, 0.6);
+        }
+
+        .legend {
+            display: flex;
+            gap: 1.5rem;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            font-size: 0.8rem;
+            color: var(--text-muted);
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+        }
+
+        .legend-color {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+        }
+
+        /* Stats Grid */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .stat-card {
+            background: rgba(11, 12, 16, 0.4);
+            border: 1px solid var(--border-color);
+            border-radius: 10px;
+            padding: 1rem;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: var(--font-mono);
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: var(--primary);
+            margin-top: 0.25rem;
+            text-shadow: 0 0 8px rgba(0, 242, 254, 0.2);
+        }
+
+        /* RSSI scan grid */
+        .scan-table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.85rem;
+            text-align: left;
+        }
+
+        .scan-table th {
+            color: var(--text-muted);
+            font-weight: 500;
+            padding: 0.5rem;
+            border-bottom: 1px solid var(--border-color);
+            text-transform: uppercase;
+            font-size: 0.75rem;
+        }
+
+        .scan-table td {
+            padding: 0.5rem;
+            border-bottom: 1px dashed rgba(255, 255, 255, 0.03);
+            font-family: var(--font-mono);
+        }
+
+        /* Console */
+        .console {
+            background: #06070a;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 1rem;
+            font-family: var(--font-mono);
+            font-size: 0.8rem;
+            height: 180px;
+            overflow-y: auto;
+            color: #00ff66;
+            display: flex;
+            flex-direction: column;
+            gap: 0.35rem;
+        }
+
+        .console-line {
+            line-height: 1.4;
+            border-left: 2px solid rgba(0, 255, 102, 0.3);
+            padding-left: 0.5rem;
+        }
+
+        .console-line.error {
+            color: var(--accent-red);
+            border-left-color: var(--accent-red);
+        }
+
+        .console-line.info {
+            color: var(--primary);
+            border-left-color: var(--primary);
+        }
+
+        .controls-row {
+            display: flex;
+            gap: 1rem;
+            margin-top: 1rem;
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <div class="logo-icon">D</div>
+            DESTINOFY positioning
+        </div>
+        <div class="status-badge">
+            <div class="status-dot"></div>
+            Engine Active
+        </div>
+    </header>
+
+    <div class="main-container">
+        
+        <!-- Left Area: Map Canvas and Stats -->
+        <div class="left-panel">
+            
+            <div class="glass-panel">
+                <div class="panel-title">
+                    Indoor Floor Coordinate Grid Map (50m x 50m)
+                    <span id="coordDisplay" style="font-family: var(--font-mono); font-size: 0.85rem; color: var(--text-muted);">Hover coordinate: (--, --)</span>
+                </div>
+                
+                <div class="map-area">
+                    <canvas id="mapCanvas" width="700" height="700"></canvas>
+                </div>
+                
+                <div class="legend">
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: var(--accent-orange);"></div>
+                        Access Point (AP)
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: rgba(255, 255, 255, 0.25);"></div>
+                        Calibration Fingerprint Grid
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: var(--accent-green); border: 2px solid #fff;"></div>
+                        True Walker Position (Ground Truth)
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: var(--primary); box-shadow: var(--glow);"></div>
+                        Estimated Position (WKNN Filtered)
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: var(--accent-red); border: 1.5px solid #fff;"></div>
+                        Destination Pin
+                    </div>
+                    <div class="legend-item">
+                        <div class="legend-color" style="background-color: var(--secondary); height: 4px; border-radius: 2px; width: 20px;"></div>
+                        Shortest Route (Dijkstra)
+                    </div>
+                </div>
+            </div>
+
+            <!-- Stats Bar -->
+            <div class="stats-grid">
+                <div class="stat-card">
+                    <label>Current Step</label>
+                    <div class="stat-value" id="statStep">0 / 0</div>
+                </div>
+                <div class="stat-card">
+                    <label>Mean Positioning Error</label>
+                    <div class="stat-value" id="statMeanErr">0.00 m</div>
+                </div>
+                <div class="stat-card">
+                    <label>Floor Match Accuracy</label>
+                    <div class="stat-value" id="statFloorAcc">0.0 %</div>
+                </div>
+                <div class="stat-card">
+                    <label>Engine API Latency</label>
+                    <div class="stat-value" id="statLatency">0 ms</div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- Right Area: Configurations & Scans & Logs -->
+        <div class="right-panel">
+            
+            <!-- Setup & Config -->
+            <div class="glass-panel">
+                <div class="panel-title">Engine Configuration & Calibration</div>
+                
+                <div class="form-grid">
+                    <div class="form-group full-width">
+                        <label>API Key (X-API-Key Header)</label>
+                        <input type="text" id="apiKey" value="dev_api_key_secret_123456">
+                    </div>
+                    <div class="form-group">
+                        <label>Active Hospital</label>
+                        <select id="hospitalSelect">
+                            <option value="">-- Select Hospital --</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Active Floor</label>
+                        <select id="floorSelect">
+                            <option value="0">Floor 0</option>
+                            <option value="1" selected>Floor 1</option>
+                            <option value="2">Floor 2</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>K-Neighbors (K)</label>
+                        <select id="kSelect">
+                            <option value="1">K = 1</option>
+                            <option value="3" selected>K = 3</option>
+                            <option value="5">K = 5</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label>Smoothing Filter</label>
+                        <select id="filterSelect">
+                            <option value="particle" selected>Corridor Particle Filter (Auto-Snap)</option>
+                            <option value="kalman">2D Kalman Filter</option>
+                            <option value="ema">Exponential Moving Average</option>
+                            <option value="none">None (Raw WKNN/MLP)</option>
+                        </select>
+                    <div class="form-group full-width" style="display: flex; align-items: center; gap: 0.5rem; margin-top: 0.5rem;">
+                        <input type="checkbox" id="debugVisualsCheckbox" checked style="width: auto; margin: 0; cursor: pointer;">
+                        <label for="debugVisualsCheckbox" style="margin: 0; font-size: 0.8rem; cursor: pointer; color: var(--text-muted);">Enable Developer Visual Debug Layer (Raw / Smoothed vs Snapped)</label>
+                    </div>
+                </div>
+                
+                <div class="controls-row">
+                    <button class="btn btn-outline" id="loadDataBtn" style="flex: 1;">Load Config Map</button>
+                    <button class="btn" id="seedDataBtn" style="flex: 1.2; background: linear-gradient(135deg, var(--accent-green), var(--secondary));">Seed Sample Hospital</button>
+                </div>
+                <div class="controls-row" style="margin-top: 0.5rem;">
+                    <button class="btn" id="seedParulBtn" style="flex: 1; background: linear-gradient(135deg, var(--accent-orange), var(--accent-red));">Seed Parul Hostel A1 (5 Flrs)</button>
+                </div>
+            </div>
+
+            <!-- Walk Simulator Controls -->
+            <div class="glass-panel">
+                <div class="panel-title">Real-Time Walking Path Simulator</div>
+                
+                <p style="font-size: 0.8rem; color: var(--text-muted); margin-bottom: 1rem; line-height: 1.4;">
+                    Run a simulated walker navigating a path through Floor 1 and Floor 2. The client generates RSSI observations, posts them to the API, and receives updates live over WebSockets.
+                </p>
+                
+                <div class="controls-row">
+                    <button class="btn" id="startSimBtn" style="flex: 1;">Start Walk Simulation</button>
+                    <button class="btn btn-outline" id="stopSimBtn" disabled>Stop</button>
+                </div>
+                
+                <div class="controls-row" style="margin-top: 0.5rem;">
+                    <button class="btn btn-outline" id="setDestBtn" style="flex: 1.2; border-color: var(--accent-red); color: var(--accent-red);">📍 Set Destination</button>
+                    <button class="btn btn-outline" id="clearDestBtn" style="flex: 1;" disabled>Clear Path</button>
+                </div>
+                
+                <div class="controls-row" style="margin-top: 0.5rem;">
+                    <p style="font-size: 0.8rem; color: var(--text-muted);">
+                        💡 <b>Tip:</b> Click anywhere on the map to test <i>static point clicks</i>! The simulator will compute distance to APs, add signal shadowing, and request position.
+                    </p>
+                </div>
+            </div>
+
+            <!-- Signal observations table -->
+            <div class="glass-panel">
+                <div class="panel-title">Wi-Fi Scan Measurements (RSSI)</div>
+                <div style="max-height: 180px; overflow-y: auto;">
+                    <table class="scan-table">
+                        <thead>
+                            <tr>
+                                <th>BSSID (AP MAC)</th>
+                                <th>SSID</th>
+                                <th>Distance</th>
+                                <th>RSSI (dBm)</th>
+                            </tr>
+                        </thead>
+                        <tbody id="scanTableBody">
+                            <tr>
+                                <td colspan="4" style="text-align: center; color: var(--text-muted); padding: 1rem;">No active scan</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Live logs console -->
+            <div class="glass-panel">
+                <div class="panel-title">WebSocket location stream console</div>
+                <div class="console" id="console">
+                    <div class="console-line info">Dashboard ready. Waiting for hospital configuration.</div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+
+    <script>
+        // API and WebSocket Endpoint URLs dynamically resolved to current host with local file fallback
+        let targetHost = window.location.host;
+        let targetOrigin = window.location.origin;
+        if (!targetHost || targetOrigin.startsWith("file")) {
+            targetHost = "127.0.0.1:8000";
+            targetOrigin = "http://127.0.0.1:8000";
+        }
+        const BASE_URL = targetOrigin + "/api/v1";
+        const WS_URL = (window.location.protocol === "https:" ? "wss://" : "ws://") + targetHost + "/api/v1/ws/location";
+
+        // DOM Elements
+        const apiKeyInput = document.getElementById('apiKey');
+        const hospitalSelect = document.getElementById('hospitalSelect');
+        const floorSelect = document.getElementById('floorSelect');
+        const kSelect = document.getElementById('kSelect');
+        const filterSelect = document.getElementById('filterSelect');
+        const loadDataBtn = document.getElementById('loadDataBtn');
+        const seedDataBtn = document.getElementById('seedDataBtn');
+        const seedParulBtn = document.getElementById('seedParulBtn');
+        const startSimBtn = document.getElementById('startSimBtn');
+        const stopSimBtn = document.getElementById('stopSimBtn');
+        const setDestBtn = document.getElementById('setDestBtn');
+        const clearDestBtn = document.getElementById('clearDestBtn');
+        const scanTableBody = document.getElementById('scanTableBody');
+        const consoleLog = document.getElementById('console');
+        const canvas = document.getElementById('mapCanvas');
+        const ctx = canvas.getContext('2d');
+        const coordDisplay = document.getElementById('coordDisplay');
+
+        // Stats Display
+        const statStep = document.getElementById('statStep');
+        const statMeanErr = document.getElementById('statMeanErr');
+        const statFloorAcc = document.getElementById('statFloorAcc');
+        const statLatency = document.getElementById('statLatency');
+
+        // State Variables
+        let hospitalsList = [];
+        let selectedHospitalId = null;
+        let activeFloor = 1;
+        
+        let accessPoints = [];
+        let fingerprints = [];
+        
+        let truePosition = null;      // {x, y, floor}
+        let estimatedPosition = null; // {x, y, floor}
+        let rawEstimatedPosition = null;
+        let smoothedPosition = null;
+        const debugVisualsCheckbox = document.getElementById('debugVisualsCheckbox');
+        
+        let destinationPosition = null; // {x, y, floor}
+        let currentRoute = null;        // list of {x, y, floor}
+        let destinationMode = false;
+        
+        let simulationInterval = null;
+        let simSteps = [];
+        let currentSimIndex = 0;
+        let simErrors = [];
+        let simFloorMatches = 0;
+        let wsConnection = null;
+        let currentDeviceId = null;
+
+        // ---- Smooth Animation State (Google Maps-style gliding dot) ----
+        // The rendered dot moves smoothly between position updates instead of teleporting.
+        let animDotX = null;          // current rendered x (canvas coords space, meters)
+        let animDotY = null;          // current rendered y
+        let animFromX = null;         // animation start x
+        let animFromY = null;         // animation start y
+        let animToX = null;           // animation target x
+        let animToY = null;           // animation target y
+        let animFloor = null;         // floor of the animated dot
+        let animStartTime = null;     // performance.now() when animation started
+        const ANIM_DURATION = 600;    // ms — match to WiFi scan interval
+        let animFrameId = null;       // requestAnimationFrame handle
+
+        function easeInOut(t) {
+            // Smooth cubic ease-in-out curve (same as CSS ease-in-out)
+            return t < 0.5 ? 2 * t * t : -1 + (4 - 2 * t) * t;
+        }
+
+        function startDotAnimation(toX, toY, floor) {
+            // Cancel any in-progress animation
+            if (animFrameId) cancelAnimationFrame(animFrameId);
+
+            animFromX = animDotX !== null ? animDotX : toX;
+            animFromY = animDotY !== null ? animDotY : toY;
+            animToX = toX;
+            animToY = toY;
+            animFloor = floor;
+            animStartTime = performance.now();
+
+            function step(now) {
+                const elapsed = now - animStartTime;
+                const t = Math.min(elapsed / ANIM_DURATION, 1.0);
+                const e = easeInOut(t);
+                animDotX = animFromX + (animToX - animFromX) * e;
+                animDotY = animFromY + (animToY - animFromY) * e;
+                drawMap();
+                if (t < 1.0) {
+                    animFrameId = requestAnimationFrame(step);
+                } else {
+                    animDotX = animToX;
+                    animDotY = animToY;
+                    animFrameId = null;
+                }
+            }
+            animFrameId = requestAnimationFrame(step);
+        }
+
+        // Load background blueprint floor plan map image
+        const bgImage = new Image();
+        bgImage.src = "/map-image";
+        bgImage.onload = () => { if (typeof drawMap === 'function') drawMap(); };
+
+        // Path Loss Constant Models for simulated scanning
+        const PTX = -30.0;
+        const N_EXP = 2.4;
+        const FLOOR_HEIGHT = 4.0;
+
+        // Predefined walk path coordinate points (x, y, floor) - strictly following corridors
+        let walkPathRoute = [
+            // Floor 1: Bottom corridor (13.5, 9.0) -> (28.0, 9.0)
+            {x: 13.5, y: 9.0, floor: 1},
+            {x: 17.0, y: 9.0, floor: 1},
+            {x: 21.0, y: 9.0, floor: 1},
+            {x: 25.0, y: 9.0, floor: 1},
+            {x: 28.0, y: 9.0, floor: 1},
+            
+            // Floor 1: Center vertical corridor (28.0, 9.0) -> (28.0, 39.0)
+            {x: 28.0, y: 13.0, floor: 1},
+            {x: 28.0, y: 17.0, floor: 1},
+            {x: 28.0, y: 21.0, floor: 1},
+            {x: 28.0, y: 25.0, floor: 1},
+            {x: 28.0, y: 29.0, floor: 1},
+            {x: 28.0, y: 33.0, floor: 1},
+            {x: 28.0, y: 37.0, floor: 1},
+            {x: 28.0, y: 39.0, floor: 1},
+            
+            // Floor 1: Top corridor (28.0, 39.0) -> (45.5, 39.0)
+            {x: 32.0, y: 39.0, floor: 1},
+            {x: 36.5, y: 39.0, floor: 1},
+            {x: 41.0, y: 39.0, floor: 1},
+            {x: 45.5, y: 39.0, floor: 1},
+            
+            // Floor 1: Far-right corridor to Lift (45.5, 39.0) -> (45.5, 36.0)
+            {x: 45.5, y: 36.0, floor: 1},
+            
+            // Elevator jump to Floor 2
+            {x: 45.5, y: 36.0, floor: 2},
+            
+            // Floor 2: Far-right corridor to bottom (45.5, 36.0) -> (45.5, 9.0)
+            {x: 45.5, y: 32.0, floor: 2},
+            {x: 45.5, y: 28.0, floor: 2},
+            {x: 45.5, y: 24.0, floor: 2},
+            {x: 45.5, y: 20.0, floor: 2},
+            {x: 45.5, y: 16.0, floor: 2},
+            {x: 45.5, y: 12.0, floor: 2},
+            {x: 45.5, y: 9.0, floor: 2},
+            
+            // Floor 2: Bottom corridor (45.5, 9.0) -> (13.5, 9.0)
+            {x: 41.0, y: 9.0, floor: 2},
+            {x: 36.5, y: 9.0, floor: 2},
+            {x: 32.0, y: 9.0, floor: 2},
+            {x: 28.0, y: 9.0, floor: 2},
+            {x: 24.0, y: 9.0, floor: 2},
+            {x: 20.0, y: 9.0, floor: 2},
+            {x: 16.0, y: 9.0, floor: 2},
+            {x: 13.5, y: 9.0, floor: 2},
+            
+            // Floor 2: Left corridor (13.5, 9.0) -> (13.5, 39.0)
+            {x: 13.5, y: 13.0, floor: 2},
+            {x: 13.5, y: 17.0, floor: 2},
+            {x: 13.5, y: 21.0, floor: 2},
+            {x: 13.5, y: 25.0, floor: 2},
+            {x: 13.5, y: 29.0, floor: 2},
+            {x: 13.5, y: 33.0, floor: 2},
+            {x: 13.5, y: 37.0, floor: 2},
+            {x: 13.5, y: 39.0, floor: 2}
+        ];
+
+        // Core Actions & Helpers
+        function log(message, type = 'info') {
+            const line = document.createElement('div');
+            line.className = `console-line ${type}`;
+            const now = new Date().toLocaleTimeString();
+            line.innerText = `[${now}] ${message}`;
+            consoleLog.appendChild(line);
+            consoleLog.scrollTop = consoleLog.scrollHeight;
+        }
+
+        // Draw the coordinate map canvas
+        function drawMap() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw background floor blueprint image
+            if (bgImage.complete && bgImage.naturalWidth !== 0) {
+                ctx.drawImage(bgImage, 0, 0, canvas.width, canvas.height);
+            }
+            
+            // Draw grid lines (50m x 50m space, mapping to 700x700 pixels, so 14 pixels per meter)
+            const scale = canvas.width / 50.0; // scale = 14px / meter
+            
+            ctx.strokeStyle = 'rgba(255, 255, 255, 0.03)';
+            ctx.lineWidth = 1;
+            
+            for (let i = 0; i <= 50; i += 5) {
+                // Vertical lines
+                ctx.beginPath();
+                ctx.moveTo(i * scale, 0);
+                ctx.lineTo(i * scale, canvas.height);
+                ctx.stroke();
+                
+                // Horizontal lines
+                ctx.beginPath();
+                ctx.moveTo(0, i * scale);
+                ctx.lineTo(canvas.width, i * scale);
+                ctx.stroke();
+                
+                // Draw coordinate numbers along edges
+                ctx.fillStyle = 'rgba(255, 255, 255, 0.2)';
+                ctx.font = '9px var(--font-mono)';
+                ctx.fillText(`${i}m`, i * scale + 3, canvas.height - 5);
+                ctx.fillText(`${i}m`, 5, canvas.height - (i * scale) - 3);
+            }
+
+            // Draw corridor outlines visually
+            const isParul = hospitalSelect.options[hospitalSelect.selectedIndex]?.text.toLowerCase().includes('parul');
+            ctx.strokeStyle = 'rgba(79, 172, 254, 0.1)';
+            ctx.lineWidth = 15;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            
+            if (isParul) {
+                // Draw rectangular path: (13.5, 9.0) -> (45.5, 9.0) -> (45.5, 39.0) -> (13.5, 39.0) -> (13.5, 9.0)
+                ctx.beginPath();
+                ctx.moveTo(13.5 * scale, canvas.height - 9.0 * scale);
+                ctx.lineTo(45.5 * scale, canvas.height - 9.0 * scale);
+                ctx.lineTo(45.5 * scale, canvas.height - 39.0 * scale);
+                ctx.lineTo(13.5 * scale, canvas.height - 39.0 * scale);
+                ctx.closePath();
+                ctx.stroke();
+            } else {
+                // Draw default hospital corridors
+                // Vertical corridors: x = 13.5, 28.0, 36.5, 45.5 (y: 9.0 to 39.0)
+                // Horizontal corridors: y = 9.0, 39.0 (x: 13.5 to 45.5)
+                const verticalXs = [13.5, 28.0, 36.5, 45.5];
+                verticalXs.forEach(x => {
+                    ctx.beginPath();
+                    ctx.moveTo(x * scale, canvas.height - 9.0 * scale);
+                    ctx.lineTo(x * scale, canvas.height - 39.0 * scale);
+                    ctx.stroke();
+                });
+                
+                const horizontalYs = [9.0, 39.0];
+                horizontalYs.forEach(y => {
+                    ctx.beginPath();
+                    ctx.moveTo(13.5 * scale, canvas.height - y * scale);
+                    ctx.lineTo(45.5 * scale, canvas.height - y * scale);
+                    ctx.stroke();
+                });
+            }
+
+            // Draw calibration fingerprint points (Grid)
+            // Draw only fingerprints belonging to active floor
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.15)';
+            fingerprints.forEach(fp => {
+                if (fp.floor === activeFloor) {
+                    ctx.beginPath();
+                    ctx.arc(fp.x * scale, canvas.height - (fp.y * scale), 4, 0, 2 * Math.PI);
+                    ctx.fill();
+                }
+            });
+
+            // Draw access points
+            accessPoints.forEach(ap => {
+                // If it is on the active floor, draw brightly. If on other floor, draw faded.
+                const isActiveFloor = (ap.floor === activeFloor);
+                ctx.fillStyle = isActiveFloor ? 'var(--accent-orange)' : 'rgba(255, 159, 67, 0.15)';
+                ctx.strokeStyle = isActiveFloor ? 'rgba(255, 159, 67, 0.3)' : 'rgba(255, 159, 67, 0.05)';
+                ctx.lineWidth = 1;
+
+                const cx = ap.x * scale;
+                const cy = canvas.height - (ap.y * scale);
+                
+                // Draw range ring if active floor
+                if (isActiveFloor) {
+                    ctx.beginPath();
+                    ctx.arc(cx, cy, 35, 0, 2 * Math.PI);
+                    ctx.stroke();
+                }
+
+                // Draw central dot
+                ctx.beginPath();
+                ctx.arc(cx, cy, 8, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // Label
+                ctx.fillStyle = isActiveFloor ? '#fff' : 'rgba(255, 255, 255, 0.15)';
+                ctx.font = '10px var(--font-main)';
+                ctx.fillText(ap.ssid || 'AP', cx - 12, cy - 14);
+            });
+
+            // Draw True Position (Ground Truth)
+            if (truePosition && truePosition.floor === activeFloor) {
+                const tx = truePosition.x * scale;
+                const ty = canvas.height - (truePosition.y * scale);
+                
+                // Pulse halo
+                ctx.fillStyle = 'rgba(0, 245, 160, 0.2)';
+                ctx.beginPath();
+                ctx.arc(tx, ty, 15 + Math.sin(Date.now() / 150) * 4, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // Core
+                ctx.fillStyle = 'var(--accent-green)';
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.beginPath();
+                ctx.arc(tx, ty, 8, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.stroke();
+            }
+
+            // Developer Visual Debug Layer (Raw / Smoothed vs Snapped)
+            if (debugVisualsCheckbox && debugVisualsCheckbox.checked) {
+                // 1. Draw Raw Position (orange dot with crosshair)
+                if (rawEstimatedPosition && rawEstimatedPosition.floor === activeFloor) {
+                    const rx = rawEstimatedPosition.x * scale;
+                    const ry = canvas.height - (rawEstimatedPosition.y * scale);
+                    ctx.strokeStyle = 'var(--accent-orange)';
+                    ctx.fillStyle = 'rgba(255, 159, 67, 0.4)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(rx, ry, 6, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.stroke();
+                    
+                    // Crosshair lines
+                    ctx.beginPath();
+                    ctx.moveTo(rx - 10, ry); ctx.lineTo(rx + 10, ry);
+                    ctx.moveTo(rx, ry - 10); ctx.lineTo(rx, ry + 10);
+                    ctx.stroke();
+                    
+                    ctx.fillStyle = '#fff';
+                    ctx.font = '9px var(--font-main)';
+                    ctx.fillText("RAW", rx + 8, ry - 6);
+                }
+
+                // 2. Draw Smoothed Position (yellow dot)
+                if (smoothedPosition && smoothedPosition.floor === activeFloor) {
+                    const sx = smoothedPosition.x * scale;
+                    const sy = canvas.height - (smoothedPosition.y * scale);
+                    ctx.strokeStyle = '#f1c40f';
+                    ctx.fillStyle = 'rgba(241, 196, 15, 0.4)';
+                    ctx.lineWidth = 1.5;
+                    ctx.beginPath();
+                    ctx.arc(sx, sy, 6, 0, 2 * Math.PI);
+                    ctx.fill();
+                    ctx.stroke();
+                    
+                    ctx.fillStyle = '#fff';
+                    ctx.font = '9px var(--font-main)';
+                    ctx.fillText("SMOOTHED", sx + 8, sy - 6);
+                }
+            }
+
+            // Draw Estimated Position (MLP/WKNN Output) — animated gliding dot
+            const drawFloor = animFloor !== null ? animFloor : (estimatedPosition ? estimatedPosition.floor : null);
+            const drawX = animDotX !== null ? animDotX : (estimatedPosition ? estimatedPosition.x : null);
+            const drawY = animDotY !== null ? animDotY : (estimatedPosition ? estimatedPosition.y : null);
+
+            if (drawX !== null && drawFloor === activeFloor) {
+                const ex = drawX * scale;
+                const ey = canvas.height - (drawY * scale);
+                
+                // Accuracy circle (Google Maps blue accuracy ring)
+                ctx.fillStyle = 'rgba(79, 172, 254, 0.15)';
+                ctx.beginPath();
+                ctx.arc(ex, ey, 22, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.strokeStyle = 'rgba(79, 172, 254, 0.4)';
+                ctx.lineWidth = 1.5;
+                ctx.setLineDash([4, 3]);
+                ctx.beginPath();
+                ctx.arc(ex, ey, 22, 0, 2 * Math.PI);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Glow ring
+                ctx.shadowColor = 'var(--primary)';
+                ctx.shadowBlur = 18;
+                ctx.fillStyle = 'var(--primary)';
+                ctx.beginPath();
+                ctx.arc(ex, ey, 9, 0, 2 * Math.PI);
+                ctx.fill();
+
+                // White core dot (Google Maps blue dot center)
+                ctx.shadowBlur = 0;
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(ex, ey, 4, 0, 2 * Math.PI);
+                ctx.fill();
+
+                // Draw correlation line between True and Estimated if both on same floor
+                if (truePosition && truePosition.floor === activeFloor) {
+                    const tx = truePosition.x * scale;
+                    const ty = canvas.height - (truePosition.y * scale);
+                    ctx.strokeStyle = 'rgba(0, 242, 254, 0.35)';
+                    ctx.lineWidth = 1.5;
+                    ctx.setLineDash([5, 4]);
+                    ctx.beginPath();
+                    ctx.moveTo(tx, ty);
+                    ctx.lineTo(ex, ey);
+                    ctx.stroke();
+                    ctx.setLineDash([]);
+                }
+            }
+
+            // Draw Dijkstra Shortest Path Route (Blue Line)
+            if (currentRoute && currentRoute.length > 0) {
+                ctx.strokeStyle = '#4facfe'; // Sleek Google Maps Blue
+                ctx.lineWidth = 5;
+                ctx.lineCap = 'round';
+                ctx.lineJoin = 'round';
+                ctx.shadowColor = '#00f2fe';
+                ctx.shadowBlur = 10;
+                
+                ctx.beginPath();
+                let isDrawing = false;
+                
+                for (let i = 0; i < currentRoute.length; i++) {
+                    const pt = currentRoute[i];
+                    if (pt.floor === activeFloor) {
+                        const px = pt.x * scale;
+                        const py = canvas.height - (pt.y * scale);
+                        if (!isDrawing) {
+                            ctx.moveTo(px, py);
+                            isDrawing = true;
+                        } else {
+                            ctx.lineTo(px, py);
+                        }
+                    } else {
+                        isDrawing = false;
+                    }
+                }
+                ctx.stroke();
+                ctx.shadowBlur = 0; // reset
+                
+                // Draw floor transition markers
+                for (let i = 0; i < currentRoute.length - 1; i++) {
+                    const pt1 = currentRoute[i];
+                    const pt2 = currentRoute[i+1];
+                    if (pt1.floor === activeFloor && pt2.floor !== activeFloor) {
+                        // Floor transition at pt1
+                        const px = pt1.x * scale;
+                        const py = canvas.height - (pt1.y * scale);
+                        
+                        ctx.fillStyle = 'var(--accent-orange)';
+                        ctx.beginPath();
+                        ctx.arc(px, py, 10, 0, 2 * Math.PI);
+                        ctx.fill();
+                        
+                        ctx.fillStyle = '#0b0c10';
+                        ctx.font = 'bold 9px var(--font-main)';
+                        ctx.textAlign = 'center';
+                        ctx.textBaseline = 'middle';
+                        const dirText = pt2.floor > pt1.floor ? '↑F' + pt2.floor : '↓F' + pt2.floor;
+                        ctx.fillText(dirText, px, py);
+                    }
+                }
+            }
+
+            // Draw Destination Pin (Red marker)
+            if (destinationPosition && destinationPosition.floor === activeFloor) {
+                const dx = destinationPosition.x * scale;
+                const dy = canvas.height - (destinationPosition.y * scale);
+                
+                // Pulsing glow outer ring
+                ctx.shadowColor = 'var(--accent-red)';
+                ctx.shadowBlur = 15;
+                ctx.fillStyle = 'var(--accent-red)';
+                ctx.beginPath();
+                ctx.arc(dx, dy, 8, 0, 2 * Math.PI);
+                ctx.fill();
+                ctx.shadowBlur = 0; // reset
+                
+                // Inner core
+                ctx.fillStyle = '#ffffff';
+                ctx.beginPath();
+                ctx.arc(dx, dy, 3, 0, 2 * Math.PI);
+                ctx.fill();
+            }
+        }
+
+        // Setup WebSocket Live Subscription
+        function connectWebSocket(deviceId) {
+            if (wsConnection) {
+                wsConnection.close();
+            }
+
+            currentDeviceId = deviceId;
+            const api_key = apiKeyInput.value;
+            const wsUri = `${WS_URL.replace('http', 'ws')}/${deviceId}?api_key=${api_key}`;
+            
+            wsConnection = new WebSocket(wsUri);
+            
+            wsConnection.onopen = () => {
+                log(`Connected WebSocket stream subscription for device: ${deviceId}`, 'info');
+            };
+            
+            wsConnection.onmessage = (event) => {
+                const data = JSON.parse(event.data);
+                if (data.event === 'location_update') {
+                    log(`📡 Live: Device ${data.device_id} → Floor ${data.floor} (${data.x}m, ${data.y}m) | conf ${data.confidence} | algo: ${data.algorithm || 'MLP'}`, 'info');
+                    
+                    // Update estimated position state
+                    estimatedPosition = { x: data.x, y: data.y, floor: data.floor };
+                    rawEstimatedPosition = (data.raw_x !== undefined && data.raw_y !== undefined) ? { x: data.raw_x, y: data.raw_y, floor: data.floor } : null;
+                    smoothedPosition = (data.smoothed_x !== undefined && data.smoothed_y !== undefined) ? { x: data.smoothed_x, y: data.smoothed_y, floor: data.floor } : null;
+
+                    // Smooth animated transition to new position (Google Maps style)
+                    startDotAnimation(data.x, data.y, data.floor);
+                    
+                    if (destinationPosition) {
+                        fetchAndDrawRoute();
+                    }
+                }
+            };
+            
+            wsConnection.onerror = (error) => {
+                log(`WebSocket connection error. Make sure server is running and API key is correct.`, 'error');
+            };
+            
+            wsConnection.onclose = () => {
+                log(`WebSocket stream disconnected.`, 'info');
+            };
+        }
+
+        // Fetch registered data
+        async function loadConfigData() {
+            const hId = hospitalSelect.value;
+            if (!hId) {
+                log("Please select a hospital first.", 'error');
+                return;
+            }
+            
+            selectedHospitalId = hId;
+            const api_key = apiKeyInput.value;
+            const headers = {"X-API-Key": api_key};
+            
+            try {
+                // Fetch APs
+                const apRes = await fetch(`${BASE_URL}/access-points/hospital/${hId}`, {headers});
+                if (apRes.status === 200) {
+                    accessPoints = await apRes.json();
+                } else {
+                    log("Failed to load Access Points.", 'error');
+                }
+
+                // Fetch Fingerprints
+                const fpRes = await fetch(`${BASE_URL}/fingerprints/hospital/${hId}`, {headers});
+                if (fpRes.status === 200) {
+                    fingerprints = await fpRes.json();
+                    log(`Loaded ${accessPoints.length} Access Points and ${fingerprints.length} calibration fingerprints from database.`, 'info');
+                } else {
+                    log("Failed to load Fingerprints.", 'error');
+                }
+                
+                // Dynamically populate floorSelect dropdown based on database floors
+                const uniqueFloors = [...new Set([
+                    ...accessPoints.map(ap => ap.floor),
+                    ...fingerprints.map(fp => fp.floor)
+                ])].sort((a, b) => a - b);
+
+                if (uniqueFloors.length > 0) {
+                    // Save currently selected floor value to see if we can restore it
+                    const currentVal = parseInt(floorSelect.value);
+                    
+                    floorSelect.innerHTML = '';
+                    uniqueFloors.forEach(f => {
+                        const opt = document.createElement('option');
+                        opt.value = f.toString();
+                        opt.innerText = `Floor ${f}`;
+                        floorSelect.appendChild(opt);
+                    });
+                    
+                    if (uniqueFloors.includes(currentVal)) {
+                        floorSelect.value = currentVal.toString();
+                        activeFloor = currentVal;
+                    } else {
+                        floorSelect.value = uniqueFloors[0].toString();
+                        activeFloor = uniqueFloors[0];
+                    }
+                } else {
+                    // Fallback to defaults if no data is in the DB yet
+                    floorSelect.innerHTML = `
+                        <option value="0">Floor 0</option>
+                        <option value="1" selected>Floor 1</option>
+                        <option value="2">Floor 2</option>
+                    `;
+                    activeFloor = parseInt(floorSelect.value);
+                }
+                
+                drawMap();
+            } catch (err) {
+                log(`Network error: ${err.message}`, 'error');
+            }
+        }
+
+        // Populate dropdown
+        async function fetchHospitals() {
+            const api_key = apiKeyInput.value;
+            const headers = {"X-API-Key": api_key};
+            try {
+                const res = await fetch(`${BASE_URL}/hospitals`, {headers});
+                if (res.status === 200) {
+                    hospitalsList = await res.json();
+                    hospitalSelect.innerHTML = '<option value="">-- Select Hospital --</option>';
+                    hospitalsList.forEach(h => {
+                        const opt = document.createElement('option');
+                        opt.value = h.id;
+                        opt.innerText = h.name;
+                        hospitalSelect.appendChild(opt);
+                    });
+                    
+                    if (hospitalsList.length > 0) {
+                        hospitalSelect.selectedIndex = 1; // Pick first
+                        loadConfigData();
+                    }
+                } else {
+                    const text = await res.text();
+                    log(`Failed to fetch hospitals: Server returned ${res.status} (${text})`, 'error');
+                }
+            } catch (err) {
+                log(`Failed to fetch hospitals: ${err.message}`, 'error');
+            }
+        }
+
+        // Seed Sample Hospital
+        async function seedSampleHospital() {
+            log("Sending request to bootstrap synthetic hospital configuration...", 'info');
+            seedDataBtn.disabled = true;
+            try {
+                // Run script locally or trigger client-side data seeding
+                // To do this reliably, we'll post direct JSON records for a hospital, APs, and fingerprints
+                const api_key = apiKeyInput.value;
+                const headers = {"X-API-Key": api_key, "Content-Type": "application/json"};
+                
+                // 1. Create Hospital
+                const hospName = `Hospital Demo ${Math.floor(Math.random() * 900) + 100}`;
+                const hRes = await fetch(`${BASE_URL}/hospitals`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({name: hospName})
+                });
+                
+                if (hRes.status !== 201) {
+                    log(`Seeding failed. Server details: ${await hRes.text()}`, 'error');
+                    seedDataBtn.disabled = false;
+                    return;
+                }
+                const hospital = await hRes.json();
+                log(`Created Hospital: ${hospital.name}`, 'info');
+                
+                // 2. Access Points
+                const aps = [
+                    {bssid: "00:11:22:33:44:01", ssid: "HOSP-AP1", floor: 0, x: 5.0, y: 5.0},
+                    {bssid: "00:11:22:33:44:02", ssid: "HOSP-AP2", floor: 0, x: 45.0, y: 45.0},
+                    {bssid: "00:11:22:33:44:03", ssid: "HOSP-AP3", floor: 1, x: 5.0, y: 45.0},
+                    {bssid: "00:11:22:33:44:04", ssid: "HOSP-AP4", floor: 1, x: 45.0, y: 5.0},
+                    {bssid: "00:11:22:33:44:05", ssid: "HOSP-AP5", floor: 2, x: 25.0, y: 25.0},
+                    {bssid: "00:11:22:33:44:06", ssid: "HOSP-AP6", floor: 2, x: 10.0, y: 20.0},
+                ];
+                
+                for (let ap of aps) {
+                    await fetch(`${BASE_URL}/access-points`, {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify({
+                            hospital_id: hospital.id,
+                            bssid: ap.bssid,
+                            ssid: ap.ssid,
+                            floor: ap.floor,
+                            x: ap.x,
+                            y: ap.y,
+                            is_active: true
+                        })
+                    });
+                }
+                log(`Registered 6 Access Points.`, 'info');
+
+                // 3. Generate fingerprints (simplified mesh grid coordinates)
+                const fingerprints = [];
+                for (let floor of [0, 1, 2]) {
+                    for (let x = 0; x <= 50; x += 10) {
+                        for (let y = 0; y <= 50; y += 10) {
+                            const wifi_meas = [];
+                            aps.forEach(ap => {
+                                // Simulate distance
+                                const z_ap = ap.floor * FLOOR_HEIGHT;
+                                const z_fp = floor * FLOOR_HEIGHT;
+                                const dist = Math.sqrt((x - ap.x)**2 + (y - ap.y)**2 + (z_fp - z_ap)**2);
+                                
+                                // Sim RSSI
+                                const r_dist = dist < 1.0 ? 1.0 : dist;
+                                const rssi = Math.round(PTX - 10.0 * N_EXP * Math.log10(r_dist));
+                                if (rssi > -95) {
+                                    // wifi_meas.append? // No, standard pushing:
+                                    wifi_meas.push({
+                                        bssid: ap.bssid,
+                                        rssi: rssi
+                                    });
+                                }
+                            });
+                            
+                            if (wifi_meas.length > 0) {
+                                fingerprints.push({
+                                    floor: floor,
+                                    x: parseFloat(x),
+                                    y: parseFloat(y),
+                                    wifi: wifi_meas
+                                });
+                            }
+                        }
+                    }
+                }
+                
+                // Import
+                const iRes = await fetch(`${BASE_URL}/fingerprints/hospital/${hospital.id}/import`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(fingerprints)
+                });
+                log(`Successfully imported grid fingerprints to hospital calibration database!`, 'info');
+                
+                await fetchHospitals();
+            } catch (err) {
+                log(`Seeding error: ${err.message}`, 'error');
+            }
+            seedDataBtn.disabled = false;
+        }
+
+        // Generate scan list based on true position
+        function generateNoisyScan(x, y, floor, noise = 2.5) {
+            const scan = [];
+            accessPoints.forEach(ap => {
+                const z_ap = ap.floor * FLOOR_HEIGHT;
+                const z_fp = floor * FLOOR_HEIGHT;
+                const dist = Math.sqrt((x - ap.x)**2 + (y - ap.y)**2 + (z_fp - z_ap)**2);
+                
+                const r_dist = dist < 1.0 ? 1.0 : dist;
+                let rssi = Math.round(PTX - 10.0 * N_EXP * Math.log10(r_dist));
+                // Add Gaussian noise
+                const noiseVal = (Math.random() + Math.random() + Math.random() - 1.5) * noise * 1.5;
+                rssi = Math.round(rssi + noiseVal);
+                
+                if (rssi > -95 && rssi <= -10) {
+                    scan.push({
+                        bssid: ap.bssid,
+                        ssid: ap.ssid,
+                        distance: dist,
+                        rssi: rssi
+                    });
+                }
+            });
+            return scan;
+        }
+
+        // Render the scan table UI
+        function renderScanTable(scan) {
+            if (scan.length === 0) {
+                scanTableBody.innerHTML = `<tr><td colspan="4" style="text-align: center; color: var(--text-muted); padding: 1rem;">No APs detected in range</td></tr>`;
+                return;
+            }
+            
+            scanTableBody.innerHTML = '';
+            scan.forEach(item => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${item.bssid}</td>
+                    <td style="color: var(--primary);">${item.ssid || 'Unknown'}</td>
+                    <td>${item.distance.toFixed(1)}m</td>
+                    <td style="color: ${item.rssi > -60 ? 'var(--accent-green)' : 'var(--text-muted)'}; font-weight: bold;">${item.rssi} dBm</td>
+                `;
+                scanTableBody.appendChild(row);
+            });
+        }
+
+        // Submit Wi-Fi scan to Positioning Engine
+        async function submitPositionUpdate(scanData, tx, ty, tf) {
+            const api_key = apiKeyInput.value;
+            const headers = {"X-API-Key": api_key, "Content-Type": "application/json"};
+            const filter = filterSelect.value;
+            const k = kSelect.value;
+            
+            const payload = {
+                device_id: currentDeviceId,
+                hospital_id: selectedHospitalId,
+                timestamp: new Date().toISOString(),
+                wifi: scanData.map(s => ({bssid: s.bssid, rssi: s.rssi}))
+            };
+
+            const start = performance.now();
+            try {
+                const res = await fetch(`${BASE_URL}/location/update?filter_type=${filter}&k=${k}`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(payload)
+                });
+                const latency = performance.now() - start;
+                statLatency.innerText = `${Math.round(latency)} ms`;
+
+                if (res.status === 200) {
+                    const data = await res.json();
+                    
+                    const ex = data.position.x;
+                    const ey = data.position.y;
+                    const ef = data.position.floor;
+                    
+                    const error = Math.sqrt((ex - tx)**2 + (ey - ty)**2);
+                    simErrors.push(error);
+                    
+                    const floorMatch = (ef === tf);
+                    if (floorMatch) simFloorMatches++;
+
+                    const meanErr = simErrors.reduce((a, b) => a + b, 0) / simErrors.length;
+                    statMeanErr.innerText = `${meanErr.toFixed(2)} m`;
+                    
+                    const floorAcc = (simFloorMatches / simErrors.length) * 100.0;
+                    statFloorAcc.innerText = `${floorAcc.toFixed(1)} %`;
+                    
+                    estimatedPosition = { x: ex, y: ey, floor: ef };
+                    rawEstimatedPosition = data.raw_position ? { x: data.raw_position.x, y: data.raw_position.y, floor: data.raw_position.floor } : null;
+                    smoothedPosition = data.smoothed_position ? { x: data.smoothed_position.x, y: data.smoothed_position.y, floor: data.smoothed_position.floor } : null;
+                    startDotAnimation(ex, ey, ef);
+                    
+                    if (activeFloor !== ef) {
+                        activeFloor = ef;
+                        floorSelect.value = ef.toString();
+                        await loadConfigData();
+                    }
+                    
+                    if (destinationPosition) {
+                        await fetchAndDrawRoute();
+                    }
+                } else {
+                    const text = await res.text();
+                    log(`API Error: ${text}`, 'error');
+                }
+            } catch (err) {
+                log(`Failed API positioning update: ${err.message}`, 'error');
+            }
+        }
+
+        // Single simulation walk step
+        async function runSimulationStep() {
+            if (currentSimIndex >= walkPathRoute.length) {
+                // Completed walk path!
+                stopSimulation();
+                log("Walking simulation path completed successfully.", 'info');
+                return;
+            }
+
+            const step = walkPathRoute[currentSimIndex];
+            truePosition = step;
+            statStep.innerText = `${currentSimIndex + 1} / ${walkPathRoute.length}`;
+
+            // Generate scans and render
+            const scan = generateNoisyScan(step.x, step.y, step.floor);
+            renderScanTable(scan);
+
+            // Request engine positioning
+            await submitPositionUpdate(scan, step.x, step.y, step.floor);
+
+            currentSimIndex++;
+        }
+
+        function startSimulation() {
+            if (!selectedHospitalId) {
+                log("Select a hospital and load config map first.", 'error');
+                return;
+            }
+
+            log("🧪 Starting TEST auto-walk simulation (predefined path demo — not your real movement)...", 'info');
+            log("   ℹ️  To track real movement: scan WiFi on your phone and POST to /api/v1/location/update", 'info');
+            
+            walkPathRoute = getWalkPathRoute();
+
+            const deviceId = `SIMDEV_${Math.floor(Math.random() * 9000) + 1000}`;
+            connectWebSocket(deviceId);
+
+            currentSimIndex = 0;
+            simErrors = [];
+            simFloorMatches = 0;
+            statStep.innerText = `0 / ${walkPathRoute.length}`;
+            statMeanErr.innerText = `0.00 m`;
+            statFloorAcc.innerText = `0.0 %`;
+
+            startSimBtn.disabled = true;
+            stopSimBtn.disabled = false;
+
+            simulationInterval = setInterval(runSimulationStep, 2000);
+            runSimulationStep();
+        }
+
+        function stopSimulation() {
+            if (simulationInterval) {
+                clearInterval(simulationInterval);
+                simulationInterval = null;
+            }
+            startSimBtn.disabled = false;
+            stopSimBtn.disabled = true;
+            log("Walk simulation paused.", 'info');
+        }
+
+        async function handleCanvasTap(clientX, clientY) {
+            if (!selectedHospitalId) {
+                log("Select hospital and load config map first.", 'error');
+                return;
+            }
+
+            const rect = canvas.getBoundingClientRect();
+            const clickX = ((clientX - rect.left) / rect.width) * canvas.width;
+            const clickY = ((clientY - rect.top) / rect.height) * canvas.height;
+            
+            // Map pixels back to coordinates (X, Y)
+            const scale = canvas.width / 50.0;
+            const x = clickX / scale;
+            const y = (canvas.height - clickY) / scale;
+
+            if (destinationMode) {
+                destinationPosition = {
+                    x: parseFloat(x.toFixed(2)),
+                    y: parseFloat(y.toFixed(2)),
+                    floor: activeFloor
+                };
+                log(`Destination set at (${destinationPosition.x}m, ${destinationPosition.y}m, Floor ${destinationPosition.floor})`, 'info');
+                
+                destinationMode = false;
+                setDestBtn.innerText = "📍 Set Destination";
+                setDestBtn.style.background = "";
+                setDestBtn.style.color = "";
+                clearDestBtn.disabled = false;
+                
+                if (estimatedPosition || truePosition) {
+                    await fetchAndDrawRoute();
+                } else {
+                    drawMap();
+                }
+                return;
+            }
+
+            log(`Canvas click/tap at coordinates: (${x.toFixed(2)}m, ${y.toFixed(2)}m, Floor ${activeFloor})`, 'info');
+
+            truePosition = {
+                x: parseFloat(x.toFixed(2)),
+                y: parseFloat(y.toFixed(2)),
+                floor: activeFloor
+            };
+
+            // Set unique device ID for clicks if not active
+            if (!currentDeviceId) {
+                currentDeviceId = `CLICKDEV_${Math.floor(Math.random() * 9000) + 1000}`;
+                connectWebSocket(currentDeviceId);
+            }
+
+            // Generate scans, render, post to engine
+            const scan = generateNoisyScan(x, y, activeFloor);
+            renderScanTable(scan);
+            await submitPositionUpdate(scan, x, y, activeFloor);
+        }
+
+        // Mouse click listener
+        canvas.addEventListener('mousedown', function(e) {
+            handleCanvasTap(e.clientX, e.clientY);
+        });
+
+        // Touch start listener for mobile screens
+        canvas.addEventListener('touchstart', function(e) {
+            if (e.touches && e.touches.length > 0) {
+                e.preventDefault(); // Prevent double-tap zoom
+                handleCanvasTap(e.touches[0].clientX, e.touches[0].clientY);
+            }
+        }, { passive: false });
+
+        // Request Dijkstra route calculation from backend
+        async function fetchAndDrawRoute() {
+            const startPt = estimatedPosition || truePosition;
+            if (!startPt || !destinationPosition || !selectedHospitalId) {
+                currentRoute = null;
+                return;
+            }
+            
+            const api_key = apiKeyInput.value;
+            const headers = {
+                "X-API-Key": api_key,
+                "Content-Type": "application/json"
+            };
+            
+            const payload = {
+                hospital_id: selectedHospitalId,
+                start: {
+                    x: parseFloat(startPt.x),
+                    y: parseFloat(startPt.y),
+                    floor: parseInt(startPt.floor)
+                },
+                end: {
+                    x: parseFloat(destinationPosition.x),
+                    y: parseFloat(destinationPosition.y),
+                    floor: parseInt(destinationPosition.floor)
+                }
+            };
+            
+            try {
+                const res = await fetch(`${BASE_URL}/location/route`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(payload)
+                });
+                
+                if (res.status === 200) {
+                    const data = await res.json();
+                    currentRoute = data.path;
+                    log(`Dijkstra Route calculated: ${data.total_distance.toFixed(1)}m total path length.`, 'info');
+                    drawMap();
+                } else {
+                    const text = await res.text();
+                    log(`Failed to fetch route: ${text}`, 'error');
+                }
+            } catch (err) {
+                log(`Route calculation error: ${err.message}`, 'error');
+            }
+        }
+
+        // Hover coordinate feedback
+        canvas.addEventListener('mousemove', function(e) {
+            const rect = canvas.getBoundingClientRect();
+            const px = ((e.clientX - rect.left) / rect.width) * canvas.width;
+            const py = ((e.clientY - rect.top) / rect.height) * canvas.height;
+            const scale = canvas.width / 50.0;
+            const mx = (px / scale).toFixed(1);
+            const my = ((canvas.height - py) / scale).toFixed(1);
+            coordDisplay.innerText = `Hover coordinate: (${mx}m, ${my}m)`;
+        });
+
+        // Dynamic simulated walk path generator
+        function getWalkPathRoute() {
+            const selectedOpt = hospitalSelect.options[hospitalSelect.selectedIndex];
+            const isParul = selectedOpt && selectedOpt.text.toLowerCase().includes('parul');
+            if (isParul) {
+                // Parul Hostel - strictly follows corridor rectangle
+                // Outer vertical walls: x=13.5 (left), x=45.5 (right)
+                // Outer horizontal walls: y=9.0 (bottom), y=39.0 (top)
+                // Floor transitions via lift at (45.5, 36.0) and stairs at (45.5, 9.0)
+                return [
+                    // Floor 0 — bottom corridor left to right
+                    {x: 13.5, y:  9.0, floor: 0},
+                    {x: 20.0, y:  9.0, floor: 0},
+                    {x: 28.0, y:  9.0, floor: 0},
+                    {x: 36.5, y:  9.0, floor: 0},
+                    {x: 45.5, y:  9.0, floor: 0},  // stairs bottom-right
+                    // right corridor up
+                    {x: 45.5, y: 20.0, floor: 0},
+                    {x: 45.5, y: 30.0, floor: 0},
+                    {x: 45.5, y: 36.0, floor: 0},  // lift
+                    {x: 45.5, y: 39.0, floor: 0},
+                    // top corridor right to left
+                    {x: 36.5, y: 39.0, floor: 0},
+                    {x: 28.0, y: 39.0, floor: 0},
+                    {x: 20.0, y: 39.0, floor: 0},
+                    {x: 13.5, y: 39.0, floor: 0},
+                    // left corridor down
+                    {x: 13.5, y: 30.0, floor: 0},
+                    {x: 13.5, y: 20.0, floor: 0},
+                    {x: 13.5, y:  9.0, floor: 0},
+                    
+                    // Floor transition via lift (45.5, 36.0)
+                    {x: 45.5, y: 36.0, floor: 0},
+                    {x: 45.5, y: 36.0, floor: 1},
+                    // Floor 1 — right corridor down
+                    {x: 45.5, y: 30.0, floor: 1},
+                    {x: 45.5, y: 20.0, floor: 1},
+                    {x: 45.5, y:  9.0, floor: 1},
+                    // bottom corridor right to left
+                    {x: 36.5, y:  9.0, floor: 1},
+                    {x: 28.0, y:  9.0, floor: 1},
+                    {x: 20.0, y:  9.0, floor: 1},
+                    {x: 13.5, y:  9.0, floor: 1},
+                    // left corridor up
+                    {x: 13.5, y: 20.0, floor: 1},
+                    {x: 13.5, y: 30.0, floor: 1},
+                    {x: 13.5, y: 39.0, floor: 1},
+                    // top corridor left to right
+                    {x: 20.0, y: 39.0, floor: 1},
+                    {x: 28.0, y: 39.0, floor: 1},
+                    {x: 36.5, y: 39.0, floor: 1},
+                    {x: 45.5, y: 39.0, floor: 1},
+                    // lift up to floor 2
+                    {x: 45.5, y: 36.0, floor: 1},
+                    {x: 45.5, y: 36.0, floor: 2},
+                    // Floor 2 — right corridor down
+                    {x: 45.5, y: 30.0, floor: 2},
+                    {x: 45.5, y: 20.0, floor: 2},
+                    {x: 45.5, y:  9.0, floor: 2},
+                    // bottom corridor right to left
+                    {x: 36.5, y:  9.0, floor: 2},
+                    {x: 28.0, y:  9.0, floor: 2},
+                    {x: 20.0, y:  9.0, floor: 2},
+                    {x: 13.5, y:  9.0, floor: 2},
+                    // left corridor up
+                    {x: 13.5, y: 20.0, floor: 2},
+                    {x: 13.5, y: 30.0, floor: 2},
+                    {x: 13.5, y: 39.0, floor: 2},
+                    // lift up to floor 3
+                    {x: 45.5, y: 36.0, floor: 2},
+                    {x: 45.5, y: 36.0, floor: 3},
+                    // Floor 3 — right corridor down
+                    {x: 45.5, y: 30.0, floor: 3},
+                    {x: 45.5, y: 20.0, floor: 3},
+                    {x: 45.5, y:  9.0, floor: 3},
+                    // bottom corridor
+                    {x: 36.5, y:  9.0, floor: 3},
+                    {x: 28.0, y:  9.0, floor: 3},
+                    {x: 13.5, y:  9.0, floor: 3},
+                    // left corridor up
+                    {x: 13.5, y: 20.0, floor: 3},
+                    {x: 13.5, y: 39.0, floor: 3},
+                    // lift up to floor 4
+                    {x: 45.5, y: 36.0, floor: 3},
+                    {x: 45.5, y: 36.0, floor: 4},
+                    // Floor 4 — clockwise loop
+                    {x: 45.5, y: 30.0, floor: 4},
+                    {x: 45.5, y:  9.0, floor: 4},
+                    {x: 36.5, y:  9.0, floor: 4},
+                    {x: 28.0, y:  9.0, floor: 4},
+                    {x: 13.5, y:  9.0, floor: 4},
+                    {x: 13.5, y: 20.0, floor: 4},
+                    {x: 13.5, y: 30.0, floor: 4},
+                    {x: 13.5, y: 39.0, floor: 4},
+                    {x: 28.0, y: 39.0, floor: 4},
+                    {x: 45.5, y: 39.0, floor: 4},
+                    {x: 45.5, y: 36.0, floor: 4}
+                ];
+            } else {
+                // Default hospital route
+                return [
+                    {x: 13.5, y: 9.0, floor: 1},
+                    {x: 17.0, y: 9.0, floor: 1},
+                    {x: 21.0, y: 9.0, floor: 1},
+                    {x: 25.0, y: 9.0, floor: 1},
+                    {x: 28.0, y: 9.0, floor: 1},
+                    {x: 28.0, y: 13.0, floor: 1},
+                    {x: 28.0, y: 17.0, floor: 1},
+                    {x: 28.0, y: 21.0, floor: 1},
+                    {x: 28.0, y: 25.0, floor: 1},
+                    {x: 28.0, y: 29.0, floor: 1},
+                    {x: 28.0, y: 33.0, floor: 1},
+                    {x: 28.0, y: 37.0, floor: 1},
+                    {x: 28.0, y: 39.0, floor: 1},
+                    {x: 32.0, y: 39.0, floor: 1},
+                    {x: 36.5, y: 39.0, floor: 1},
+                    {x: 41.0, y: 39.0, floor: 1},
+                    {x: 45.5, y: 39.0, floor: 1},
+                    {x: 45.5, y: 36.0, floor: 1},
+                    {x: 45.5, y: 36.0, floor: 2},
+                    {x: 45.5, y: 32.0, floor: 2},
+                    {x: 45.5, y: 28.0, floor: 2},
+                    {x: 45.5, y: 24.0, floor: 2},
+                    {x: 45.5, y: 20.0, floor: 2},
+                    {x: 45.5, y: 16.0, floor: 2},
+                    {x: 45.5, y: 12.0, floor: 2},
+                    {x: 45.5, y: 9.0, floor: 2},
+                    {x: 41.0, y: 9.0, floor: 2},
+                    {x: 36.5, y: 9.0, floor: 2},
+                    {x: 32.0, y: 9.0, floor: 2},
+                    {x: 28.0, y: 9.0, floor: 2},
+                    {x: 24.0, y: 9.0, floor: 2},
+                    {x: 20.0, y: 9.0, floor: 2},
+                    {x: 16.0, y: 9.0, floor: 2},
+                    {x: 13.5, y: 9.0, floor: 2},
+                    {x: 13.5, y: 13.0, floor: 2},
+                    {x: 13.5, y: 17.0, floor: 2},
+                    {x: 13.5, y: 21.0, floor: 2},
+                    {x: 13.5, y: 25.0, floor: 2},
+                    {x: 13.5, y: 29.0, floor: 2},
+                    {x: 13.5, y: 33.0, floor: 2},
+                    {x: 13.5, y: 37.0, floor: 2},
+                    {x: 13.5, y: 39.0, floor: 2}
+                ];
+            }
+        }
+
+        // Seed Parul University Atal Bhawan A1 Hostel
+        async function seedParulHostel() {
+            log("Bootstrapping Parul University Atal Bhawan A1 Hostel configuration...", 'info');
+            seedParulBtn.disabled = true;
+            try {
+                const api_key = apiKeyInput.value;
+                const headers = {"X-API-Key": api_key, "Content-Type": "application/json"};
+                
+                // 1. Create Hospital
+                const hospName = "Parul University Atal Bhawan A1";
+                const hRes = await fetch(`${BASE_URL}/hospitals`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify({name: hospName})
+                });
+                
+                if (hRes.status !== 201) {
+                    const errorText = await hRes.text();
+                    log(`Seeding failed. Server details: ${errorText}`, 'error');
+                    seedParulBtn.disabled = false;
+                    return;
+                }
+                const hospital = await hRes.json();
+                log(`Created Hostel: ${hospital.name}`, 'info');
+                
+                // 2. Access Points - 4 corners on 5 floors (0, 1, 2, 3, 4)
+                const aps = [];
+                let apCount = 1;
+                for (let floor of [0, 1, 2, 3, 4]) {
+                    aps.push({bssid: `00:11:22:99:44:${apCount.toString().padStart(2, '0')}`, ssid: `PARUL-AP${apCount}`, floor, x: 10.0, y: 10.0});
+                    apCount++;
+                    aps.push({bssid: `00:11:22:99:44:${apCount.toString().padStart(2, '0')}`, ssid: `PARUL-AP${apCount}`, floor, x: 45.0, y: 40.0});
+                    apCount++;
+                    aps.push({bssid: `00:11:22:99:44:${apCount.toString().padStart(2, '0')}`, ssid: `PARUL-AP${apCount}`, floor, x: 10.0, y: 40.0});
+                    apCount++;
+                    aps.push({bssid: `00:11:22:99:44:${apCount.toString().padStart(2, '0')}`, ssid: `PARUL-AP${apCount}`, floor, x: 45.0, y: 10.0});
+                    apCount++;
+                }
+                
+                for (let ap of aps) {
+                    await fetch(`${BASE_URL}/access-points`, {
+                        method: 'POST',
+                        headers,
+                        body: JSON.stringify({
+                            hospital_id: hospital.id,
+                            bssid: ap.bssid,
+                            ssid: ap.ssid,
+                            floor: ap.floor,
+                            x: ap.x,
+                            y: ap.y,
+                            is_active: true
+                        })
+                    });
+                }
+                log(`Registered ${aps.length} Access Points for Parul Hostel.`, 'info');
+                
+                // 3. Generate fingerprints along the rectangular path
+                const fingerprints = [];
+                for (let floor of [0, 1, 2, 3, 4]) {
+                    // Generate coordinates along the rectangular loop (xs: 10 to 45, ys: 10 to 40)
+                    const coords = [];
+                    // Bottom: y=10, x from 10 to 45 step 5
+                    for (let x = 10; x <= 45; x += 5) coords.push({x, y: 10});
+                    // Top: y=40, x from 10 to 45 step 5
+                    for (let x = 10; x <= 45; x += 5) coords.push({x, y: 40});
+                    // Left: x=10, y from 15 to 35 step 5
+                    for (let y = 15; y <= 35; y += 5) coords.push({x: 10, y});
+                    // Right: x=45, y from 15 to 35 step 5
+                    for (let y = 15; y <= 35; y += 5) coords.push({x: 45, y});
+                    
+                    coords.forEach(coord => {
+                        const wifi_meas = [];
+                        aps.forEach(ap => {
+                            const z_ap = ap.floor * FLOOR_HEIGHT;
+                            const z_fp = floor * FLOOR_HEIGHT;
+                            const dist = Math.sqrt((coord.x - ap.x)**2 + (coord.y - ap.y)**2 + (z_fp - z_ap)**2);
+                            
+                            const r_dist = dist < 1.0 ? 1.0 : dist;
+                            const rssi = Math.round(PTX - 10.0 * N_EXP * Math.log10(r_dist));
+                            if (rssi > -95) {
+                                wifi_meas.push({
+                                    bssid: ap.bssid,
+                                    rssi: rssi
+                                });
+                            }
+                        });
+                        
+                        if (wifi_meas.length > 0) {
+                            fingerprints.push({
+                                floor: floor,
+                                x: parseFloat(coord.x),
+                                y: parseFloat(coord.y),
+                                wifi: wifi_meas
+                            });
+                        }
+                    });
+                }
+                
+                // Import dataset
+                const iRes = await fetch(`${BASE_URL}/fingerprints/hospital/${hospital.id}/import`, {
+                    method: 'POST',
+                    headers,
+                    body: JSON.stringify(fingerprints)
+                });
+                log(`Successfully seeded Parul Hostel A1 calibration database!`, 'info');
+                
+                await fetchHospitals();
+            } catch (err) {
+                log(`Seeding error: ${err.message}`, 'error');
+            }
+            seedParulBtn.disabled = false;
+        }
+
+        // Event Listeners
+        loadDataBtn.addEventListener('click', loadConfigData);
+        seedDataBtn.addEventListener('click', seedSampleHospital);
+        seedParulBtn.addEventListener('click', seedParulHostel);
+        startSimBtn.addEventListener('click', startSimulation);
+        stopSimBtn.addEventListener('click', stopSimulation);
+        
+        setDestBtn.addEventListener('click', () => {
+            if (!selectedHospitalId) {
+                log("Select hospital and load config map first.", 'error');
+                return;
+            }
+            destinationMode = !destinationMode;
+            if (destinationMode) {
+                setDestBtn.innerText = "🎯 Click Map to Set Dest";
+                setDestBtn.style.background = "var(--accent-red)";
+                setDestBtn.style.color = "#fff";
+                log("Destination selection active. Click anywhere on the map to set destination.", 'info');
+            } else {
+                setDestBtn.innerText = "📍 Set Destination";
+                setDestBtn.style.background = "";
+                setDestBtn.style.color = "";
+            }
+        });
+
+        clearDestBtn.addEventListener('click', () => {
+            destinationPosition = null;
+            currentRoute = null;
+            clearDestBtn.disabled = true;
+            log("Destination and path cleared.", 'info');
+            drawMap();
+        });
+        
+        floorSelect.addEventListener('change', () => {
+            activeFloor = parseInt(floorSelect.value);
+            drawMap();
+        });
+
+        // Initialize
+        fetchHospitals();
+    </script>
+</body>
+</html>

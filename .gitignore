@@ -1,0 +1,63 @@
+# Dependencies
+node_modules/
+.pnp
+.pnp.js
+
+# Python Environment & Cache
+.venv/
+venv/
+ENV/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+*.db
+*.sqlite3
+.mongo-data/
+.mongo-data-*/
+
+# Build output
+dist/
+dist-ssr/
+build/
+*.tsbuildinfo
+
+# Environment
+.env
+.env.local
+.env.*.local
+!.env.example
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+stdout.log
+stderr.log
+
+# Editor & OS
+.vscode/
+.idea/
+.DS_Store
+*.suo
+*.ntvs*
+*.njsproj
+*.sln
+*.sw?
+Thumbs.db
+
+# Extra build outputs (dist-railway, dist-visitor, dist-visitor-railway)
+dist-*/
+
+# Private / local-only
+# Old deploy bundle: contains copies of client/.env and server/.env
+destinofy_deploy.tar.gz
+*.tar.gz
+# Chrome browser profile (logins, cookies)
+client/prof/
+# Uploaded event photos and floor plans (user data; lives on the server)
+server/public/uploads/
+node_modules

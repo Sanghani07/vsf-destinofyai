@@ -1,0 +1,34 @@
+{
+  "parul": {
+    "name": "Parul University Atal Bhawan A1",
+    "floors": [0, 1, 2, 3, 4],
+    "corridor_segments": [
+      {"ax": 13.5, "ay": 9.0, "bx": 13.5, "by": 39.0},
+      {"ax": 45.5, "ay": 9.0, "bx": 45.5, "by": 39.0},
+      {"ax": 13.5, "ay": 9.0, "bx": 45.5, "by": 9.0},
+      {"ax": 13.5, "ay": 39.0, "bx": 45.5, "by": 39.0}
+    ],
+    "transitions": [
+      {"x": 45.5, "y": 36.0, "type": "lift", "name": "Lift 1"},
+      {"x": 45.5, "y": 11.0, "type": "lift", "name": "Lift 2"},
+      {"x": 28.0, "y": 9.0, "type": "stairs", "name": "Stairs"}
+    ]
+  },
+  "default": {
+    "name": "Default Hospital",
+    "floors": [0, 1, 2],
+    "corridor_segments": [
+      {"ax": 13.5, "ay": 9.0, "bx": 13.5, "by": 39.0},
+      {"ax": 28.0, "ay": 9.0, "bx": 28.0, "by": 39.0},
+      {"ax": 36.5, "ay": 9.0, "bx": 36.5, "by": 39.0},
+      {"ax": 45.5, "ay": 9.0, "bx": 45.5, "by": 39.0},
+      {"ax": 13.5, "ay": 9.0, "bx": 45.5, "by": 9.0},
+      {"ax": 13.5, "ay": 39.0, "bx": 45.5, "by": 39.0}
+    ],
+    "transitions": [
+      {"x": 45.5, "y": 36.0, "type": "lift", "name": "Lift 1"},
+      {"x": 45.5, "y": 11.0, "type": "lift", "name": "Lift 2"},
+      {"x": 28.0, "y": 9.0, "type": "stairs", "name": "Stairs"}
+    ]
+  }
+}

@@ -1,0 +1,8 @@
+node_modules
+dist
+build
+coverage
+legacy
+*.lock
+*.lockb
+package-lock.json

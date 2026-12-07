@@ -1,0 +1,117 @@
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 0 0% 100%;
+    --foreground: 215 25% 17%;
+
+    --card: 0 0% 100%;
+    --card-foreground: 215 25% 17%;
+
+    --popover: 0 0% 100%;
+    --popover-foreground: 215 25% 17%;
+
+    /* Healthcare teal */
+    --primary: 187 92% 35%;
+    --primary-foreground: 0 0% 100%;
+
+    --secondary: 210 20% 96%;
+    --secondary-foreground: 215 25% 27%;
+
+    --muted: 210 20% 96%;
+    --muted-foreground: 215 16% 47%;
+
+    --accent: 187 72% 93%;
+    --accent-foreground: 187 92% 25%;
+
+    --destructive: 0 84% 60%;
+    --destructive-foreground: 0 0% 100%;
+
+    --success: 142 71% 45%;
+    --success-foreground: 0 0% 100%;
+
+    --warning: 38 92% 50%;
+    --warning-foreground: 0 0% 100%;
+
+    --border: 214 20% 90%;
+    --input: 214 20% 90%;
+    --ring: 187 92% 35%;
+
+    --radius: 0.75rem;
+
+    --teal: 187 92% 35%;
+    --teal-light: 187 72% 93%;
+    --teal-dark: 187 92% 25%;
+  }
+
+  .dark {
+    --background: 222 47% 6%;
+    --foreground: 210 40% 98%;
+    --card: 222 47% 8%;
+    --card-foreground: 210 40% 98%;
+    --popover: 222 47% 8%;
+    --popover-foreground: 210 40% 98%;
+    --primary: 187 72% 50%;
+    --primary-foreground: 222 47% 6%;
+    --secondary: 217 33% 15%;
+    --secondary-foreground: 210 40% 98%;
+    --muted: 217 33% 15%;
+    --muted-foreground: 215 20% 65%;
+    --accent: 187 50% 20%;
+    --accent-foreground: 187 72% 80%;
+    --destructive: 0 63% 31%;
+    --destructive-foreground: 210 40% 98%;
+    --success: 142 50% 35%;
+    --success-foreground: 210 40% 98%;
+    --warning: 38 70% 40%;
+    --warning-foreground: 210 40% 98%;
+    --border: 217 33% 20%;
+    --input: 217 33% 20%;
+    --ring: 187 72% 50%;
+    --teal: 187 72% 50%;
+    --teal-light: 187 50% 20%;
+    --teal-dark: 187 72% 70%;
+  }
+
+  * {
+    @apply border-border;
+  }
+  html {
+    scroll-behavior: smooth;
+    /* Kill horizontal bounce/overscroll. Intentionally NOT setting
+       `overflow-x: hidden` on <html> — older Safari can mis-handle
+       `position: sticky` when html is overflow-clipped. The clip lives
+       on <body> below, which works in every modern browser. */
+    overscroll-behavior-x: none;
+  }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+    overflow-x: hidden;
+    overscroll-behavior-x: none;
+  }
+  /* Hide the browser's native password-reveal control (Edge/Chrome on
+     Windows) — we render our own consistent eye toggle in PasswordInput. */
+  input::-ms-reveal,
+  input::-ms-clear {
+    display: none;
+  }
+}
+
+@layer utilities {
+  .gradient-teal {
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(187 72% 45%) 100%);
+  }
+  .gradient-subtle {
+    background: linear-gradient(180deg, hsl(var(--accent)) 0%, hsl(var(--background)) 100%);
+  }
+  .text-gradient {
+    background: linear-gradient(135deg, hsl(var(--primary)) 0%, hsl(187 72% 45%) 100%);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+  }
+}

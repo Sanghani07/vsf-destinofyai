@@ -1,0 +1,48 @@
+{
+    "hospital_id": "206f30ed-0f31-4f3d-ac13-c9a078ab3eb5",
+    "hospital_name": "Synthetic General Hospital 637",
+    "aps": [
+        {
+            "bssid": "00:11:22:33:44:01",
+            "ssid": "HOSP-WIFI-AP1",
+            "floor": 0,
+            "x": 5.0,
+            "y": 5.0
+        },
+        {
+            "bssid": "00:11:22:33:44:02",
+            "ssid": "HOSP-WIFI-AP2",
+            "floor": 0,
+            "x": 45.0,
+            "y": 45.0
+        },
+        {
+            "bssid": "00:11:22:33:44:03",
+            "ssid": "HOSP-WIFI-AP3",
+            "floor": 1,
+            "x": 5.0,
+            "y": 45.0
+        },
+        {
+            "bssid": "00:11:22:33:44:04",
+            "ssid": "HOSP-WIFI-AP4",
+            "floor": 1,
+            "x": 45.0,
+            "y": 5.0
+        },
+        {
+            "bssid": "00:11:22:33:44:05",
+            "ssid": "HOSP-WIFI-AP5",
+            "floor": 2,
+            "x": 25.0,
+            "y": 25.0
+        },
+        {
+            "bssid": "00:11:22:33:44:06",
+            "ssid": "HOSP-WIFI-AP6",
+            "floor": 2,
+            "x": 10.0,
+            "y": 20.0
+        }
+    ]
+}

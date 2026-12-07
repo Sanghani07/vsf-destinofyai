@@ -1,0 +1,41 @@
+{
+  "name": "destinofy",
+  "version": "1.0.0",
+  "private": true,
+  "description": "AI-powered indoor navigation platform — monorepo root",
+  "workspaces": [
+    "client",
+    "server",
+    "shared"
+  ],
+  "scripts": {
+    "dev": "npm-run-all --parallel dev:server dev:client dev:lan dev:visitor",
+    "dev:lan": "npm --workspace client run dev:lan",
+    "dev:visitor": "npm --workspace client run dev:visitor",
+    "dev:client": "npm --workspace client run dev",
+    "dev:server": "npm --workspace server run dev",
+    "build": "npm-run-all build:shared build:server build:client",
+    "build:shared": "npm --workspace shared run build",
+    "build:server": "npm --workspace server run build",
+    "build:client": "npm --workspace client run build",
+    "lint": "npm-run-all --parallel lint:server lint:client",
+    "lint:server": "npm --workspace server run lint",
+    "lint:client": "npm --workspace client run lint",
+    "typecheck": "npm-run-all --parallel typecheck:server typecheck:client",
+    "typecheck:server": "npm --workspace server run typecheck",
+    "typecheck:client": "npm --workspace client run typecheck",
+    "infra:up": "docker compose up -d",
+    "infra:down": "docker compose down"
+  },
+  "devDependencies": {
+    "npm-run-all": "^4.1.5",
+    "prettier": "^3.3.3"
+  },
+  "engines": {
+    "node": ">=20.10.0",
+    "npm": ">=10.0.0"
+  },
+  "dependencies": {
+    "framer-motion": "12.38.0"
+  }
+}
