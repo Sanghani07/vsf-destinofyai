@@ -267,7 +267,9 @@ export function PublicChoiceAwardPage() {
         description={<>“{toDelete?.name}” will be removed from the award list.</>}
         confirmLabel="Remove"
         isLoading={remove.isPending}
-        onConfirm={() => toDelete && remove.mutate(toDelete.id)}
+        onConfirm={() => {
+          if (toDelete) remove.mutate(toDelete.id);
+        }}
       />
     </>
   );

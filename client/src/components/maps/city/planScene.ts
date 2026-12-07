@@ -230,7 +230,7 @@ export function buildPlanScene(opts: { plan: PlanGeo; planImage: THREE.Texture; 
   const rings: THREE.Mesh[] = [];
   const setRoute: PlanScene['setRoute'] = ({ route = [], origin, destination }) => {
     if (routeGroup) {
-      routeGroup.traverse((o) => (o as CSS2DObject).isCSS2DObject && (o as CSS2DObject).element.remove());
+      routeGroup.traverse((o) => o instanceof CSS2DObject && o.element.remove());
       scene.remove(routeGroup);
     }
     routeDisposables.forEach((d) => d.dispose());

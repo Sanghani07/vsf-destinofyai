@@ -130,7 +130,7 @@ export function createProjectedPlanOverlay(maps: any, map: any, dataRef: { curre
       // Cropped: cover everything around the plan (its square is the hole).
       // HTML sits above Google's canvas, so labels and pins are hidden too.
       if (d.cropToPlan) {
-        const c = [px({ x: 0, y: 0 }), px({ x: 1, y: 0 }), px({ x: 1, y: 1 }), px({ x: 0, y: 1 })];
+        const c = [px({ x: 0, y: 0 }), px({ x: 1, y: 0 }), px({ x: 1, y: 1 }), px({ x: 0, y: 1 })] as const;
         const mx = (c[0].x + c[2].x) / 2, my = (c[0].y + c[2].y) / 2, R = 60000;
         const outer = `M${mx - R},${my - R}H${mx + R}V${my + R}H${mx - R}Z`;
         const hole = `M${c.map((q) => `${q.x},${q.y}`).join('L')}Z`;

@@ -64,13 +64,15 @@ api.interceptors.response.use(
 export interface ApiError {
   code: string;
   message: string;
+  // HTTP status of the failed response, when there was one.
+  status?: number;
   details?: unknown;
 }
 
 export function extractApiError(err: unknown): ApiError {
   if (axios.isAxiosError(err)) {
     const data = err.response?.data as { error?: ApiError } | undefined;
-    if (data?.error) return data.error;
+    if (data?.error) return { ...data.error, status: err.response?.status };
     // No response at all: the API server is not running or not reachable.
     // Axios only says "Network Error", which tells the admin nothing.
     if (!err.response) {
@@ -79,7 +81,7 @@ export function extractApiError(err: unknown): ApiError {
         message: 'Cannot reach the Destinofy server. Make sure it is running (./start-local.sh) and try again.',
       };
     }
-    return { code: 'NETWORK', message: err.message };
+    return { code: 'NETWORK', message: err.message, status: err.response.status };
   }
   return { code: 'UNKNOWN', message: 'Unexpected error' };
 }
